@@ -97,7 +97,7 @@ export function SignUp() {
               className={errors.whatsapp ? "input invalid" : "input"}
               inputMode="tel"
               autoComplete="tel"
-              placeholder="98765 43210"
+              placeholder="9876543210"
               value={whatsapp}
               onChange={(event) => setWhatsapp(event.target.value)}
             />

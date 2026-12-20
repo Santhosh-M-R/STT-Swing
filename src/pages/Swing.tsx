@@ -238,7 +238,8 @@ function EntryForm({ position, userId }: { position: Position | null; userId: st
               onChange={(event) => {
                 const value = event.target.value;
                 update("exitPrice", value);
-                if (value.trim() && !draft.exitDate) update("exitDate", todayISO());
+                if (!value.trim()) update("exitDate", "");
+                else if (!draft.exitDate) update("exitDate", todayISO());
               }}
             />
             {fieldErrors.exit ? <small>{fieldErrors.exit}</small> : <small className="hint">Leave blank while the trade is open.</small>}

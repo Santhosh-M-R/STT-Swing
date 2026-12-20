@@ -70,7 +70,15 @@ export function EditPositionModal({ position, onClose, onSaved }: Props) {
         </label>
         <label>
           Exit price (blank = open)
-          <input type="number" step="any" value={f.exit_price} onChange={set("exit_price")} />
+          <input
+            type="number"
+            step="any"
+            value={f.exit_price}
+            onChange={(e) => {
+              const v = e.target.value;
+              setF((cur) => ({ ...cur, exit_price: v, exit_date: v.trim() === "" ? "" : cur.exit_date }));
+            }}
+          />
         </label>
         {err && <p className="adm-err">{err}</p>}
         <div className="adm-row">
