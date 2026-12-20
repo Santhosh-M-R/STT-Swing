@@ -21,7 +21,7 @@ export function SignUp() {
     const parsedCapital = parseCapital(capital);
     if (name.trim().length < 2) next.name = "Enter your name.";
     if (!isEmail(mail)) next.mail = "Enter a valid mail id.";
-    if (parsedCapital == null) next.capital = "Enter capital as a number, like 20000 or 20k.";
+    if (parsedCapital == null) next.capital = "Enter capital as a number, like 20000";
     if (!normalizeWhatsapp(whatsapp)) next.whatsapp = "Enter a 10-digit WhatsApp number.";
     if (password.length < 6) next.password = "Use at least 6 characters.";
     setErrors(next);
@@ -85,7 +85,7 @@ export function SignUp() {
             <input
               className={errors.capital ? "input invalid" : "input"}
               inputMode="decimal"
-              placeholder="20000 or 20k"
+              placeholder="20000"
               value={capital}
               onChange={(event) => setCapital(event.target.value)}
             />

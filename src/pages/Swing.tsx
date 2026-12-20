@@ -197,7 +197,7 @@ function EntryForm({ position, userId }: { position: Position | null; userId: st
         </p>
       ) : null}
       <label className="field">
-        <span>Date</span>
+        <span>Entry date</span>
         <input className={fieldErrors.date ? "input invalid" : "input"} type="date" value={draft.date} onChange={(event) => update("date", event.target.value)} />
         {fieldErrors.date ? <small>{fieldErrors.date}</small> : null}
       </label>
