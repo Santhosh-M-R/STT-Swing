@@ -1,0 +1,126 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Shell } from "../components/Shell.tsx";
+import { useAuth } from "../context/useAuth.ts";
+import { formatCapital, formatDate, formatInr, formatPnl, formatQty, profitLoss } from "../lib/format.ts";
+import { fetchPositions } from "../lib/positions.ts";
+import type { Position } from "../types.ts";
+
+export function Home() {
+  const { profile, profileError } = useAuth();
+  const navigate = useNavigate();
+  const [positions, setPositions] = useState<Position[]>([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPositions()
+      .then((rows) => {
+        if (!cancelled) setPositions(rows);
+      })
+      .catch((caught: unknown) => {
+        if (!cancelled) setError(caught instanceof Error ? caught.message : "Could not load entries.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const realized = positions.reduce((sum, position) => {
+    const pnl = profitLoss(position.entry_price, position.exit_price, position.qty);
+    return sum + (pnl ?? 0);
+  }, 0);
+  const hasClosed = positions.some((position) => position.exit_price != null);
+
+  return (
+    <Shell wide>
+      <h1 className="section-title">Position details</h1>
+      {profileError ? (
+        <p className="banner" role="alert">
+          {profileError}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="banner" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <div className="table-wrap">
+        <table>
+          <caption className="sr-only">Swing positions</caption>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Stock name</th>
+              <th className="num">Qty</th>
+              <th className="num">Entry Price</th>
+              <th className="num">Exit Price</th>
+              <th className="num" title="(Exit price − Entry price) × Qty">
+                Profit/Loss
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td className="empty" colSpan={6}>
+                  Loading entries…
+                </td>
+              </tr>
+            ) : positions.length === 0 ? (
+              <tr>
+                <td className="empty" colSpan={6}>
+                  No entries yet. <Link to="/swing">Add one from Swing.</Link>
+                </td>
+              </tr>
+            ) : (
+              positions.map((position) => {
+                const pnl = profitLoss(position.entry_price, position.exit_price, position.qty);
+                return (
+                  <tr
+                    key={position.id}
+                    className="clickable"
+                    tabIndex={0}
+                    onClick={() => navigate(`/swing/${position.id}`)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        navigate(`/swing/${position.id}`);
+                      }
+                    }}
+                  >
+                    <td>{formatDate(position.entry_date)}</td>
+                    <td className="stock">{position.stock_name}</td>
+                    <td className="num">{formatQty(position.qty)}</td>
+                    <td className="num">{formatInr(position.entry_price)}</td>
+                    <td className="num">{position.exit_price == null ? "—" : formatInr(position.exit_price)}</td>
+                    <td className={pnl == null ? "num" : pnl > 0 ? "num pnl-up" : pnl < 0 ? "num pnl-down" : "num"}>
+                      {pnl == null ? "—" : formatPnl(pnl)}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+          {hasClosed ? (
+            <tfoot>
+              <tr>
+                <th scope="row">Realized</th>
+                <td />
+                <td />
+                <td />
+                <td />
+                <td className={realized > 0 ? "num pnl-up" : realized < 0 ? "num pnl-down" : "num"}>{formatPnl(realized)}</td>
+              </tr>
+            </tfoot>
+          ) : null}
+        </table>
+      </div>
+      <p className="capital">Account capital - {profile ? formatCapital(profile.capital) : "…"}</p>
+    </Shell>
+  );
+}
