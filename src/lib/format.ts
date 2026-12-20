@@ -89,3 +89,10 @@ export function profitLoss(entry: number, exit: number | null, qty: number) {
 export function isEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
+
+export function accountTier(capital: number) {
+  if (capital >= 70_000) return { name: "Tier 1", range: "70k+" };
+  if (capital >= 40_000) return { name: "Tier 2", range: "40k – 70k" };
+  if (capital >= 20_000) return { name: "Tier 3", range: "20k – 40k" };
+  return { name: "Below Tier 3", range: "under 20k" };
+}

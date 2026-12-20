@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Shell } from "../components/Shell.tsx";
 import { useAuth } from "../context/useAuth.ts";
-import { formatCapital, formatDate, formatInr, formatPnl, formatQty, profitLoss } from "../lib/format.ts";
+import { accountTier, formatCapital, formatDate, formatInr, formatPnl, formatQty, profitLoss } from "../lib/format.ts";
 import { fetchPositions } from "../lib/positions.ts";
 import type { Position } from "../types.ts";
 
@@ -35,6 +35,16 @@ export function Home() {
     return sum + (pnl ?? 0);
   }, 0);
   const hasClosed = positions.some((position) => position.exit_price != null);
+  
+  const startCapital = profile?.capital ?? 0;
+  const runningCapital = startCapital + realized;
+  const capitalUsed = positions.reduce(
+    (sum, p) => (p.exit_price == null ? sum + p.entry_price * p.qty : sum),
+    0,
+  );
+  const capitalUnused = runningCapital - capitalUsed;
+  const tier = accountTier(runningCapital);
+  const growthPct = startCapital > 0 ? (realized / startCapital) * 100 : 0;
 
   return (
     <Shell wide>
@@ -126,7 +136,35 @@ export function Home() {
           ) : null}
         </table>
       </div>
-      <p className="capital">Account capital - {profile ? formatCapital(profile.capital) : "…"}</p>
+
+      <p className="capital">Account capital - {profile ? formatCapital(runningCapital) : "…"}</p>
+      {profile ? (
+        <dl className="capital-stats">
+          <div>
+            <dt>Starting capital</dt>
+            <dd>{formatInr(startCapital)}</dd>
+          </div>
+          <div>
+            <dt>Growth</dt>
+            <dd className={realized > 0 ? "pnl-up" : realized < 0 ? "pnl-down" : ""}>
+              {formatPnl(realized)} <small>({growthPct >= 0 ? "+" : "−"}{Math.abs(growthPct).toFixed(1)}%)</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Account tier</dt>
+            <dd>{tier.name} <small>({tier.range})</small></dd>
+          </div>
+          <div>
+            <dt>Capital used</dt>
+            <dd>{formatInr(capitalUsed)}</dd>
+          </div>
+          <div>
+            <dt>Capital unused</dt>
+            <dd className={capitalUnused < 0 ? "pnl-down" : ""}>{formatInr(capitalUnused)}</dd>
+          </div>
+        </dl>
+      ) : null}
+
     </Shell>
   );
 }

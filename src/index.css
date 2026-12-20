@@ -430,3 +430,31 @@ tfoot th, tfoot td {
     border-top: 1px solid rgba(0, 0, 0, 0.08);
   }
 }
+
+.capital-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 36px;
+  margin: 10px 0 0;
+}
+.capital-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.capital-stats dt {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.capital-stats dd {
+  margin: 0;
+  font-weight: 600;
+}
+.capital-stats small {
+  font-weight: 400;
+  opacity: 0.7;
+}
