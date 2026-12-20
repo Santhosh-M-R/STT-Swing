@@ -3,11 +3,14 @@ import { useAuth } from "../context/useAuth.ts";
 import "./admin.css";
 
 export function AdminLayout() {
-  const { signOut } = useAuth();
+  const { signOut, profile } = useAuth();
   return (
     <div className="adm">
       <header className="adm-head">
-        <strong>Admin</strong>
+        <div className="adm-title">
+          <strong>Admin</strong>
+          {profile && <span className="adm-name">{profile.name}</span>}
+        </div>
         <nav>
           <NavLink to="/admin" end>
             Dashboard
