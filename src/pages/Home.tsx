@@ -50,11 +50,12 @@ export function Home() {
         </p>
       ) : null}
       <div className="table-wrap">
-        <table>
+      <table>
           <caption className="sr-only">Swing positions</caption>
           <thead>
             <tr>
-              <th>Date</th>
+              <th>Entry date</th>
+              <th>Exit date</th>
               <th>Stock name</th>
               <th className="num">Qty</th>
               <th className="num">Entry Price</th>
@@ -67,13 +68,13 @@ export function Home() {
           <tbody>
             {loading ? (
               <tr>
-                <td className="empty" colSpan={6}>
+                <td className="empty" colSpan={7}>
                   Loading entries…
                 </td>
               </tr>
             ) : positions.length === 0 ? (
               <tr>
-                <td className="empty" colSpan={6}>
+                <td className="empty" colSpan={7}>
                   No entries yet. <Link to="/swing">Add one from Swing.</Link>
                 </td>
               </tr>
@@ -94,6 +95,7 @@ export function Home() {
                     }}
                   >
                     <td>{formatDate(position.entry_date)}</td>
+                    <td>{position.exit_date ? formatDate(position.exit_date) : "—"}</td>
                     <td className="stock">{position.stock_name}</td>
                     <td className="num">{formatQty(position.qty)}</td>
                     <td className="num">{formatInr(position.entry_price)}</td>
@@ -110,6 +112,7 @@ export function Home() {
             <tfoot>
               <tr>
                 <th scope="row">Realized</th>
+                <td />
                 <td />
                 <td />
                 <td />

@@ -16,6 +16,7 @@ export type Position = {
   qty: number;
   entry_price: number;
   exit_price: number | null;
+  exit_date?: string | null;
 };
 
 export type SignUpInput = {

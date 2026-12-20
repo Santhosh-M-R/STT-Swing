@@ -14,7 +14,8 @@ export function PositionsTable({ rows, names, onEdit, onDelete }: Props) {
       <table>
         <thead>
           <tr>
-            <th>Date</th>
+            <th>Entry date</th>
+            <th>Exit date</th>
             {names && <th>User</th>}
             <th>Stock</th>
             <th>Qty</th>
@@ -30,6 +31,7 @@ export function PositionsTable({ rows, names, onEdit, onDelete }: Props) {
             return (
               <tr key={p.id}>
                 <td>{p.entry_date}</td>
+                <td>{p.exit_date ?? "—"}</td>
                 {names && <td>{names[p.user_id] ?? "—"}</td>}
                 <td>{p.stock_name}</td>
                 <td>{p.qty}</td>

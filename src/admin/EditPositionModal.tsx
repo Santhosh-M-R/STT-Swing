@@ -6,6 +6,7 @@ type Props = { position: AdminPosition; onClose: () => void; onSaved: () => void
 export function EditPositionModal({ position, onClose, onSaved }: Props) {
   const [f, setF] = useState({
     entry_date: position.entry_date,
+    exit_date: position.exit_date ?? "",
     stock_name: position.stock_name,
     qty: String(position.qty),
     entry_price: String(position.entry_price),
@@ -22,11 +23,15 @@ export function EditPositionModal({ position, onClose, onSaved }: Props) {
     if (!(Number(f.qty) > 0)) return setErr("Qty must be greater than 0");
     if (!(Number(f.entry_price) > 0)) return setErr("Entry price must be greater than 0");
     if (f.exit_price !== "" && !(Number(f.exit_price) >= 0)) return setErr("Invalid exit price");
+    if (f.exit_price !== "" && !f.exit_date) return setErr("Add an exit date for a closed trade");
+    if (f.exit_price === "" && f.exit_date) return setErr("Add an exit price, or clear the exit date");
+    if (f.exit_date && f.exit_date < f.entry_date) return setErr("Exit date cannot be before entry date");
     if (!window.confirm("Save changes to this entry? The change will be logged.")) return;
     setBusy(true);
     try {
       await updatePosition(position.id, {
         entry_date: f.entry_date,
+        exit_date: f.exit_date === "" ? null : f.exit_date,
         stock_name: f.stock_name.trim(),
         qty: Number(f.qty),
         entry_price: Number(f.entry_price),
@@ -44,8 +49,12 @@ export function EditPositionModal({ position, onClose, onSaved }: Props) {
       <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
         <h3>Edit entry</h3>
         <label>
-          Date
+          Entry date
           <input type="date" value={f.entry_date} onChange={set("entry_date")} />
+        </label>
+        <label>
+          Exit date (blank = open)
+          <input type="date" value={f.exit_date} onChange={set("exit_date")} />
         </label>
         <label>
           Stock name

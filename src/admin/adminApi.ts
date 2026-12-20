@@ -42,6 +42,7 @@ export type PositionPatch = {
   qty: number;
   entry_price: number;
   exit_price: number | null;
+  exit_date: string | null;
 };
 
 export function errMsg(e: unknown): string {
@@ -65,6 +66,7 @@ function toPosition(r: Record<string, unknown>): AdminPosition {
     qty: Number(r.qty),
     entry_price: Number(r.entry_price),
     exit_price: r.exit_price == null ? null : Number(r.exit_price),
+    exit_date: r.exit_date == null ? null : String(r.exit_date),
   };
 }
 
@@ -103,7 +105,7 @@ export async function fetchProfile(id: string): Promise<Profile> {
 export async function fetchPositions(f: PositionFilters = {}): Promise<AdminPosition[]> {
   let q = requireSupabase()
     .from("positions")
-    .select("id, user_id, entry_date, stock_name, qty, entry_price, exit_price")
+    .select("id, user_id, entry_date, exit_date, stock_name, qty, entry_price, exit_price")
     .order("entry_date", { ascending: false })
     .limit(500);
   if (f.userId) q = q.eq("user_id", f.userId);

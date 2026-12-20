@@ -9,6 +9,7 @@ import type { Position } from "../types.ts";
 
 type Draft = {
   date: string;
+  exitDate: string;                  // ← add
   stock: string;
   entryPrice: string;
   qty: string;
@@ -17,10 +18,11 @@ type Draft = {
 
 function draftFrom(position: Position | null): Draft {
   if (!position) {
-    return { date: todayISO(), stock: "", entryPrice: "", qty: "", exitPrice: "" };
+    return { date: todayISO(), exitDate: "", stock: "", entryPrice: "", qty: "", exitPrice: "" };
   }
   return {
     date: position.entry_date,
+    exitDate: position.exit_date ?? "",       // ← add
     stock: position.stock_name,
     entryPrice: String(position.entry_price),
     qty: String(position.qty),
@@ -139,6 +141,9 @@ function EntryForm({ position, userId }: { position: Position | null; userId: st
     if (entry == null) next.entry = "Enter an entry price above 0.";
     if (shares == null) next.qty = "Enter a quantity above 0.";
     if (exit === undefined) next.exit = "Exit price cannot be negative.";
+    if (exit != null && !draft.exitDate) next.exitDate = "Choose the exit date.";
+    if (exit == null && draft.exitDate) next.exitDate = "Add an exit price, or clear the exit date.";
+    if (draft.exitDate && draft.date && draft.exitDate < draft.date) next.exitDate = "Exit date cannot be before the entry date.";
     setFieldErrors(next);
     setFormError("");
     if (Object.keys(next).length || entry == null || shares == null || exit === undefined || !userId) return;
@@ -148,6 +153,7 @@ function EntryForm({ position, userId }: { position: Position | null; userId: st
       const client = requireSupabase();
       const payload = {
         entry_date: draft.date,
+        exit_date: draft.exitDate || null,          // ← add
         stock_name: draft.stock.trim().toUpperCase(),
         qty: shares,
         entry_price: entry,
@@ -221,17 +227,33 @@ function EntryForm({ position, userId }: { position: Position | null; userId: st
         {fieldErrors.qty ? <small>{fieldErrors.qty}</small> : null}
       </label>
       {editing ? (
-        <label className="field">
-          <span>Exit price</span>
-          <input
-            className={fieldErrors.exit ? "input invalid" : "input"}
-            inputMode="decimal"
-            placeholder="Leave blank if still open"
-            value={draft.exitPrice}
-            onChange={(event) => update("exitPrice", event.target.value)}
-          />
-          {fieldErrors.exit ? <small>{fieldErrors.exit}</small> : <small className="hint">Leave blank while the trade is open.</small>}
-        </label>
+        <>
+          <label className="field">
+            <span>Exit price</span>
+            <input
+              className={fieldErrors.exit ? "input invalid" : "input"}
+              inputMode="decimal"
+              placeholder="Leave blank if still open"
+              value={draft.exitPrice}
+              onChange={(event) => {
+                const value = event.target.value;
+                update("exitPrice", value);
+                if (value.trim() && !draft.exitDate) update("exitDate", todayISO());
+              }}
+            />
+            {fieldErrors.exit ? <small>{fieldErrors.exit}</small> : <small className="hint">Leave blank while the trade is open.</small>}
+          </label>
+          <label className="field">
+            <span>Exit date</span>
+            <input
+              className={fieldErrors.exitDate ? "input invalid" : "input"}
+              type="date"
+              value={draft.exitDate}
+              onChange={(event) => update("exitDate", event.target.value)}
+            />
+            {fieldErrors.exitDate ? <small>{fieldErrors.exitDate}</small> : <small className="hint">Leave blank while the trade is open.</small>}
+          </label>
+        </>
       ) : null}
       <button className="btn" type="submit" disabled={pending}>
         {pending ? "Saving…" : editing ? "Update entry" : "Save entry"}
