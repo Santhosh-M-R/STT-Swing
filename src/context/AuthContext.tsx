@@ -188,7 +188,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           email: mail,
           password: input.password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: window.location.origin + import.meta.env.BASE_URL,
             data: {
               name: input.name.trim(),
               mail,
