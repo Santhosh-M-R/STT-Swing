@@ -26,3 +26,11 @@
 .adm-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: grid; place-items: center; z-index: 10; }
 .adm-modal { background: #fff; color: #111; border-radius: 12px; padding: 20px; width: min(380px, 92vw); display: flex; flex-direction: column; gap: 10px; }
 .adm-modal .adm-row { justify-content: flex-end; }
+
+
+.adm-filters { align-items: flex-end; gap: 12px; }
+.adm-filters input,
+.adm-filters select,
+.adm-filters button { height: 38px; box-sizing: border-box; }
+.adm-filters .adm-search { margin: 0; width: 100%; max-width: none; }
+.adm-grow { flex: 1 1 240px; max-width: 360px; }
