@@ -94,13 +94,16 @@ export function Home() {
                       }
                     }}
                   >
-                    <td>{formatDate(position.entry_date)}</td>
-                    <td>{position.exit_date ? formatDate(position.exit_date) : "—"}</td>
+                    <td data-label="Entry date">{formatDate(position.entry_date)}</td>
+                    <td data-label="Exit date">{position.exit_date ? formatDate(position.exit_date) : "—"}</td>
                     <td className="stock">{position.stock_name}</td>
-                    <td className="num">{formatQty(position.qty)}</td>
-                    <td className="num">{formatInr(position.entry_price)}</td>
-                    <td className="num">{position.exit_price == null ? "—" : formatInr(position.exit_price)}</td>
-                    <td className={pnl == null ? "num" : pnl > 0 ? "num pnl-up" : pnl < 0 ? "num pnl-down" : "num"}>
+                    <td className="num" data-label="Qty">{formatQty(position.qty)}</td>
+                    <td className="num" data-label="Entry price">{formatInr(position.entry_price)}</td>
+                    <td className="num" data-label="Exit price">{position.exit_price == null ? "—" : formatInr(position.exit_price)}</td>
+                    <td
+                      data-label="Profit/Loss"
+                      className={pnl == null ? "num" : pnl > 0 ? "num pnl-up" : pnl < 0 ? "num pnl-down" : "num"}
+                    >
                       {pnl == null ? "—" : formatPnl(pnl)}
                     </td>
                   </tr>
