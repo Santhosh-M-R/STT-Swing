@@ -125,12 +125,12 @@ export function AdminDashboard() {
           <thead>
             <tr>
               <th>Name</th><th>WhatsApp</th><th>Capital</th><th>Trades</th>
-              <th>Open</th><th>P/L</th><th>Current capital</th><th>Tier</th>
+              <th>Open</th><th>P/L</th><th>Current capital</th><th>Capital used</th><th>Capital unused</th><th>Tier</th>
             </tr>
           </thead>
           <tbody>
             {shown.length === 0 ? (
-              <tr><td colSpan={8} className="adm-note">No users match these filters.</td></tr>
+              <tr><td colSpan={10} className="adm-note">No users match these filters.</td></tr>
             ) : (
               shown.map((r) => (
                 <tr key={r.user_id}>
@@ -141,6 +141,8 @@ export function AdminDashboard() {
                   <td>{r.open_trades}</td>
                   <td className={r.realized_pl >= 0 ? "gain" : "loss"}>{inr(r.realized_pl)}</td>
                   <td>{inr(r.current_capital)}</td>
+                  <td>{inr(r.capital_used)}</td>
+                  <td className={r.capital_unused < 0 ? "loss" : ""}>{inr(r.capital_unused)}</td>
                   <td>{tierOf(r)}</td>
                 </tr>
               ))

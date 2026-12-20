@@ -13,6 +13,8 @@ export type UserSummary = {
   open_trades: number;
   realized_pl: number;
   current_capital: number;
+  capital_used: number;
+  capital_unused: number;
 };
 
 export type AuditRow = {
@@ -83,6 +85,8 @@ export async function fetchSummary(): Promise<UserSummary[]> {
     open_trades: Number(r.open_trades),
     realized_pl: Number(r.realized_pl),
     current_capital: Number(r.current_capital),
+    capital_used: Number(r.capital_used),
+    capital_unused: Number(r.capital_unused),
   }));
 }
 

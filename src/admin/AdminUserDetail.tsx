@@ -61,14 +61,21 @@ export function AdminUserDetail() {
   if (!profile) return <p className="adm-note">{msg || "Loading…"}</p>;
 
   const realized = rows.reduce((a, p) => a + (pl(p) ?? 0), 0);
+  const used = rows.reduce((a, p) => (p.exit_price == null ? a + p.entry_price * p.qty : a), 0);
+  const current = profile.capital + realized;
+  const unused = current - used;
 
   return (
     <>
       <Link to="/admin">← All users</Link>
       <h2>{profile.name}</h2>
-      <p className="adm-note">
-        {profile.email} · Current capital {inr(profile.capital + realized)} · Realized P/L {inr(realized)}
-      </p>
+      <p className="adm-note">{profile.email} · Starting capital {inr(profile.capital)}</p>
+      <div className="adm-cards">
+        <div><span>Current capital</span><b>{inr(current)}</b></div>
+        <div><span>Capital used</span><b>{inr(used)}</b></div>
+        <div><span>Capital unused</span><b className={unused < 0 ? "loss" : ""}>{inr(unused)}</b></div>
+        <div><span>Realized P/L</span><b className={realized >= 0 ? "gain" : "loss"}>{inr(realized)}</b></div>
+      </div>
 
       <section className="adm-box">
         <h3>Profile</h3>
