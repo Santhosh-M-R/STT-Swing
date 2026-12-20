@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { normalizeWhatsapp } from "../lib/format.ts";
+import { MIN_SIGNUP_CAPITAL, normalizeWhatsapp } from "../lib/format.ts";
 import { requireSupabase, supabase } from "../lib/supabase.ts";
 import type { Profile } from "../types.ts";
 import { AuthContext, type AuthContextValue } from "./auth-context.ts";
@@ -174,6 +174,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const client = requireSupabase();
         const phone = normalizeWhatsapp(input.whatsapp);
         if (!phone) throw new Error("Enter a 10-digit WhatsApp number.");
+
+        if (!Number.isFinite(input.capital) || input.capital < MIN_SIGNUP_CAPITAL) {
+          throw new Error("Starting capital must be at least ₹20,000.");
+        }
 
         const { data: taken, error: takenError } = await client.rpc("whatsapp_taken", { phone });
         if (takenError && missingLookup(takenError)) {

@@ -96,3 +96,5 @@ export function accountTier(capital: number) {
   if (capital >= 20_000) return { name: "Tier 3", range: "20k – 40k" };
   return { name: "Below Tier 3", range: "under 20k" };
 }
+
+export const MIN_SIGNUP_CAPITAL = 20_000;
