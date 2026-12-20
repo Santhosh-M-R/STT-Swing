@@ -8,7 +8,7 @@ export function AdminLayout() {
     <div className="adm">
       <header className="adm-head">
         <div className="adm-title">
-          <strong>Admin</strong>
+          <strong>Admin: </strong>
           {profile && <span className="adm-name">{profile.name}</span>}
         </div>
         <nav>
