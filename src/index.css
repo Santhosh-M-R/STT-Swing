@@ -458,3 +458,13 @@ tfoot th, tfoot td {
   font-weight: 400;
   opacity: 0.7;
 }
+
+.home-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin: 0 0 12px;
+}
+.home-filters .field { flex: 1 1 140px; min-width: 0; }
+.home-filters .btn { width: auto; padding: 10px 18px; }

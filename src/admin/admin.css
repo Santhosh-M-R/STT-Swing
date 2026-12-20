@@ -34,3 +34,7 @@
 .adm-filters button { height: 38px; box-sizing: border-box; }
 .adm-filters .adm-search { margin: 0; width: 100%; max-width: none; }
 .adm-grow { flex: 1 1 240px; max-width: 360px; }
+
+.adm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.adm button.adm-chip { border-radius: 999px; border: 1px solid #bbb; background: transparent; padding: 6px 14px; }
+.adm button.adm-chip.on { background: #111; color: #fff; border-color: #111; }
